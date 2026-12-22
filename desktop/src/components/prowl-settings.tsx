@@ -82,7 +82,7 @@ export function ProwlSettings({ call, project, enabled, change }: {
   }, [call, refresh]);
 
   useEffect(() => {
-    if (!current?.indexed) return;
+    if (!current?.indexed && !current?.lastIndex) return;
     let live = true;
     void call({ op: "prowl-index-details", project: current.path }).then(reply => {
       if (live) setDetail({ path: current.path, index: reply?.prowlIndexDetails });
@@ -182,7 +182,7 @@ export function ProwlSettings({ call, project, enabled, change }: {
           </dl>
           {!!index?.chunks ? <label className="prowl-index-progress"><span>Search coverage</span>
             <progress max={index.chunks} value={index.embedded} /><small>{count.format(index.embedded)} / {count.format(index.chunks)}</small></label>
-            : <small>{current.countersUnavailable ? "Index counters unavailable" : !current.indexed ? "Index pending" : index ? "Text search is ready"
+            : <small>{current.countersUnavailable ? "Index counters unavailable" : !current.indexed && !current.lastIndex ? "Index pending" : index ? "Text search is ready"
               : detail?.path === current.path ? "Index details unavailable" : "Reading index details…"}</small>}
           {current.lastIndex && <small>Last indexed {new Date(current.lastIndex).toLocaleString()}</small>}
         </>}
