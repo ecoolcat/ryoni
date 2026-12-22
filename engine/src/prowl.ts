@@ -68,7 +68,12 @@ async function projectList(cwd: string) {
     for (const item of start.projects.map(record)) {
       if (typeof item.root !== "string" || !isAbsolute(item.root)) continue;
       const policy = record(item.policy);
-      worktrees.set(item.root, { identity: prowlIdentity(item.project_id, item.worktree_id),
+      const identity = prowlIdentity(item.project_id, item.worktree_id);
+      // Several registrations can share one root. A row that resolves to no
+      // identity must not replace an entry that already carries one, or the
+      // valid worktree is lost behind a stale duplicate.
+      if (!identity && worktrees.get(item.root)?.identity) continue;
+      worktrees.set(item.root, { identity,
         policy: { memory: policy.memory_enabled === true, sensitive: policy.sensitive === true,
           shared: policy.share_reusable === true, excluded: policy.excluded === true } });
     }
